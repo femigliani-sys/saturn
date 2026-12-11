@@ -1,0 +1,17 @@
+{
+  "name": "saturn-esports-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site Saturn Esports com painel Supabase e checkout Mercado Pago",
+  "scripts": {
+    "start": "node local-server.js",
+    "dev": "node --watch local-server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

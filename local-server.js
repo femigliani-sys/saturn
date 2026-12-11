@@ -1,0 +1,23 @@
+require('dotenv').config();
+const express = require('express');
+const path = require('path');
+const { health, createPreference, mercadoPagoWebhook } = require('./lib/checkout-api');
+const publicConfig = require('./api/public-config');
+const app = express();
+const port = Number(process.env.PORT || 4173);
+const root = __dirname;
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+app.use(express.json({ limit: '1mb' }));
+app.get('/api/health', health);
+app.get('/api/public-config', publicConfig);
+app.post('/api/create-preference', createPreference);
+app.post('/api/mercadopago/webhook', mercadoPagoWebhook);
+app.use(express.static(root, { dotfiles: 'ignore', index: 'index.html', maxAge: '1h' }));
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api/')) return next();
+  if (path.extname(req.path)) return res.status(404).send('Arquivo não encontrado.');
+  return res.sendFile(path.join(root, 'index.html'));
+});
+app.use((err, _req, res, _next) => { console.error('[server]', err.message); res.status(500).json({ error: 'Erro interno do servidor.' }); });
+app.listen(port, '0.0.0.0', () => console.log(`Saturn Esports local server listening on 0.0.0.0:${port}`));
